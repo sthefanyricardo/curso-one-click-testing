@@ -20,6 +20,7 @@ import './mocks/ads.mocks'
 
 afterEach(function () {
     if (this.currentTest?.state === 'passed') {
-        cy.screenshot({ capture: 'runner' })
+        const name = this.currentTest.titlePath().join(' -- ')
+        cy.screenshot(`${name} (passed)`, { capture: 'runner' })
     }
 })
