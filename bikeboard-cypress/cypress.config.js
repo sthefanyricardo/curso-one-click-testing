@@ -17,7 +17,11 @@ module.exports = defineConfig({
         }).format(new Date());
 
         for (const run of results.runs) {
-          if (run.video && fs.existsSync(run.video)) {
+          if (
+            run.video &&
+            fs.existsSync(run.video) &&
+            fs.statSync(run.video).size > 0
+          ) {
             const status = run.stats.failures > 0 ? "failed" : "passed";
             const specName = path.basename(run.spec.name).replace(/\.cy\.[^.]+$/, "");
             const newPath = path.join(
@@ -28,6 +32,23 @@ module.exports = defineConfig({
             fs.renameSync(run.video, newPath);
           }
         }
+
+        const removeEmptyVideos = (dir) => {
+          if (!fs.existsSync(dir)) return;
+          for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const fullPath = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+              removeEmptyVideos(fullPath);
+            } else if (
+              entry.name.endsWith(".mp4") &&
+              fs.statSync(fullPath).size === 0
+            ) {
+              fs.unlinkSync(fullPath);
+            }
+          }
+        };
+
+        removeEmptyVideos(config.videosFolder);
       });
     },
     baseUrl: process.env.BASE_URL || 'http://localhost:3000',
