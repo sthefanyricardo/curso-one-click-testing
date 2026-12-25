@@ -1,8 +1,9 @@
 # BikeBoard - Testes E2E com Playwright
 
+[![E2E Tests - Playwright](https://img.shields.io/github/actions/workflow/status/sthefanyricardo/curso-one-click-testing/playwright-e2e.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Playwright%20E2E)](https://github.com/sthefanyricardo/curso-one-click-testing/actions/workflows/playwright-e2e.yml)
 [![Curso One Click Testing](https://img.shields.io/badge/Udemy-One%20Click%20Testing-A435F0?style=for-the-badge&logo=udemy&logoColor=white)](https://www.udemy.com/course/one-click-testing/)
 
-Suíte de testes automatizados ponta a ponta (E2E) para o **BikeBoard** (plataforma de classificados para compra e venda de bicicletas), utilizando **Playwright**, App Actions (`bikeActions`), massa de dados em fixtures, mocks de requisições HTTP via `page.route` e servidor local gerenciado automaticamente pelo `webServer`.
+Suíte de testes automatizados ponta a ponta (E2E) para o **BikeBoard** (plataforma de classificados para compra e venda de bicicletas), utilizando **Playwright**, App Actions (`bikeActions`), massa de dados em fixtures, mocks de requisições HTTP via `page.route`, servidor local gerenciado automaticamente pelo `webServer` e execução automatizada via **GitHub Actions**.
 
 > [!NOTE]
 > Projeto desenvolvido durante o curso **[One Click Testing](https://www.udemy.com/course/one-click-testing/)** (Udemy), ministrado por **Fernando Papito**.
@@ -12,6 +13,7 @@ Suíte de testes automatizados ponta a ponta (E2E) para o **BikeBoard** (platafo
 - [Playwright](https://playwright.dev/) (`@playwright/test` `^1.55.1`)
 - **Node.js** `22+` e `npm`
 - **serve** `^14.2.5` (para servir o build estático da aplicação web)
+- **GitHub Actions** (CI/CD)
 
 ## Estrutura do Projeto
 
@@ -33,6 +35,8 @@ bikeboard-playwright/
 ├── package.json                   # Script `start` e dependências
 └── playwright.config.js           # Configuração E2E (`baseURL`, `webServer`, projetos e reporter HTML)
 ```
+
+> O workflow de CI/CD deste projeto fica centralizado na raiz do repositório em [`../.github/workflows/playwright-e2e.yml`](../.github/workflows/playwright-e2e.yml).
 
 ## Pré-requisitos
 
@@ -124,6 +128,13 @@ npx playwright test
 
 - **Relatório HTML (`playwright-report/`):** gerado automaticamente pelo `reporter: 'html'` e visualizado com `npx playwright show-report`.
 - **Resultados e Traces (`test-results/`):** `trace: 'on-first-retry'` coleta traces em retentativas no CI (`retries: 2` quando `process.env.CI` está ativo). Ambos os diretórios são ignorados no `.gitignore`.
+
+## CI/CD (GitHub Actions)
+
+O workflow [`../.github/workflows/playwright-e2e.yml`](../.github/workflows/playwright-e2e.yml) permite execução manual via **`workflow_dispatch`** na aba **Actions** do GitHub:
+
+1. Acesse **Actions → E2E Tests - Playwright → Run workflow**.
+2. O pipeline roda em `ubuntu-latest` (com `working-directory: bikeboard-playwright` e cache do npm via `bikeboard-playwright/package-lock.json`), instala as dependências e navegadores do Playwright com `npx playwright install --with-deps`, executa `npx playwright test` (subindo o WebApp automaticamente via `webServer`) e publica o relatório HTML como artefato (`playwright-report`, com retenção de 30 dias).
 
 ## Curso de Referência
 
