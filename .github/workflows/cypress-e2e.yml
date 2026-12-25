@@ -20,13 +20,13 @@ jobs:
       # Install npm dependencies, cache them correctly
       # and run all Cypress tests
       - name: Cypress run
+        uses: cypress-io/github-action@v7
         env:
           BASE_URL: ${{ github.event.inputs.base_url }}
-        uses: cypress-io/github-action@v7
         with:
           working-directory: bikeboard-cypress
-          start: npm start
-          wait-on: ${{ github.event.inputs.base_url }}
+          start: ${{ startsWith(github.event.inputs.base_url, 'http://localhost') && 'npm start' || '' }}
+          wait-on: ${{ startsWith(github.event.inputs.base_url, 'http://localhost') && github.event.inputs.base_url || '' }}
           browser: chrome
 
       - name: Upload screenshots
