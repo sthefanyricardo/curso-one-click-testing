@@ -2,11 +2,15 @@ name: E2E Multi-Browser Tests - Playwright
 on:
   workflow_dispatch:
 
-
 jobs:
-  tests-chromium:
+  tests:
+    name: Tests (${{ matrix.browser }})
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     defaults:
       run:
         working-directory: bikeboard-playwright
@@ -25,83 +29,15 @@ jobs:
         run: npm install
 
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps ${{ matrix.browser }}
 
       - name: Run E2E tests
-        run: npx playwright test --project=chromium
+        run: npx playwright test --project=${{ matrix.browser }}
 
       - name: Publish test results
         uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report-chromium
-          path: bikeboard-playwright/playwright-report/
-          retention-days: 30
-
-  tests-firefox:
-    timeout-minutes: 60
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: bikeboard-playwright
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Node setup
-        uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-          cache: 'npm'
-          cache-dependency-path: bikeboard-playwright/package-lock.json
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps firefox
-
-      - name: Run E2E tests
-        run: npx playwright test --project=firefox
-
-      - name: Publish test results
-        uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
-        with:
-          name: playwright-report-firefox
-          path: bikeboard-playwright/playwright-report/
-          retention-days: 30
-
-  tests-webkit:
-    timeout-minutes: 60
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: bikeboard-playwright
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Node setup
-        uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-          cache: 'npm'
-          cache-dependency-path: bikeboard-playwright/package-lock.json
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps webkit
-
-      - name: Run E2E tests
-        run: npx playwright test --project=webkit
-
-      - name: Publish test results
-        uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
-        with:
-          name: playwright-report-webkit
+          name: playwright-report-${{ matrix.browser }}
           path: bikeboard-playwright/playwright-report/
           retention-days: 30
