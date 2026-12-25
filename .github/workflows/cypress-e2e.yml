@@ -18,7 +18,7 @@ jobs:
           start: npm start
           wait-on: 'http://localhost:3000'
           browser: chrome
-      
+
       - name: Upload screenshots
           uses: actions/upload-artifact@v7
           if: always()
