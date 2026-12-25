@@ -2,6 +2,10 @@ name: E2E Tests - Playwright
 on:
   workflow_dispatch:
     inputs:
+      base_url:
+        description: 'Escolha o ambiente de execução dos testes: local, homologação ou produção?'
+        required: true
+        default: 'http://localhost:3000'
       browser:
         description: 'Escolha o navegador de sua preferência:'
         type: choice
@@ -37,6 +41,8 @@ jobs:
         run: npx playwright install --with-deps ${{ github.event.inputs.browser }}
 
       - name: Run E2E tests
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url }}
         run: npx playwright test --project=${{ github.event.inputs.browser }}
 
       - name: Publish test results
