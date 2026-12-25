@@ -6,6 +6,10 @@ on:
         description: 'Escolha o ambiente de execução dos testes: local, homologação ou produção?'
         required: true
         default: 'http://localhost:3000'
+      browser:
+        description: 'Escolha o navegador de sua preferência: chrome, firefox ou webkit?'
+        required: true
+        default: 'chrome'
 
 jobs:
   cypress-run:
@@ -27,13 +31,13 @@ jobs:
           working-directory: bikeboard-cypress
           start: ${{ startsWith(github.event.inputs.base_url, 'http://localhost') && 'npm start' || '' }}
           wait-on: ${{ startsWith(github.event.inputs.base_url, 'http://localhost') && github.event.inputs.base_url || '' }}
-          browser: chrome
+          browser: ${{ github.event.inputs.browser }}
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: cypress-screenshots-chrome
+          name: cypress-screenshots-${{ github.event.inputs.browser }}
           path: bikeboard-cypress/cypress/screenshots
           if-no-files-found: ignore
 
@@ -41,7 +45,7 @@ jobs:
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: cypress-videos-chrome
+          name: cypress-videos-${{ github.event.inputs.browser }}
           path: bikeboard-cypress/cypress/videos
           if-no-files-found: ignore
 
