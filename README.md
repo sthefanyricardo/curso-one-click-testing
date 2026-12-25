@@ -1,5 +1,8 @@
 # Curso One Click Testing — BikeBoard E2E
 
+[![E2E Tests - Robot Framework](https://img.shields.io/github/actions/workflow/status/sthefanyricardo/curso-one-click-testing/robot-e2e.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Robot%20E2E)](https://github.com/sthefanyricardo/curso-one-click-testing/actions/workflows/robot-e2e.yml)
+[![Robot Framework](https://img.shields.io/badge/Robot%20Framework-7.4.2-000000?style=for-the-badge&logo=robotframework&logoColor=white)](https://robotframework.org/)
+[![Cypress](https://img.shields.io/badge/Cypress-15.4.0-17202C?style=for-the-badge&logo=cypress&logoColor=69D3A7)](https://www.cypress.io/)
 [![Curso One Click Testing](https://img.shields.io/badge/Udemy-One%20Click%20Testing-A435F0?style=for-the-badge&logo=udemy&logoColor=white)](https://www.udemy.com/course/one-click-testing/)
 
 Repositório unificado (monorepo) com os projetos de testes automatizados E2E da aplicação **BikeBoard**, desenvolvidos durante o curso **[One Click Testing](https://www.udemy.com/course/one-click-testing/)** (Udemy), ministrado por **Fernando Papito**.
@@ -21,8 +24,8 @@ curso-one-click-testing/
 
 | Projeto | Stack | Documentação |
 | :--- | :--- | :--- |
-| **BikeBoard Robot** | Robot Framework `7.4.2` + Browser Library `20.0.0` (Playwright) | [`bikeboard-robot/README.md`](bikeboard-robot/README.md) |
-| **BikeBoard Cypress** | Cypress `15.4.0` | [`bikeboard-cypress/README.md`](bikeboard-cypress/README.md) |
+| **BikeBoard Robot** | Robot Framework `7.4.2` + Browser Library `20.0.0` (Playwright) | [Ver README](bikeboard-robot/README.md) |
+| **BikeBoard Cypress** | Cypress `15.4.0` | [Ver README](bikeboard-cypress/README.md) |
 
 ## Execução Rápida
 
