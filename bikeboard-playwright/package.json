@@ -5,8 +5,19 @@
   "main": "index.js",
   "scripts": {
     "start": "serve -s src",
-    "test": "BASE_URL=http://localhost:3000 npx playwright test --project=chromium",
-    "test:win": "set BASE_URL=http://localhost:3000 && npx playwright test --project=chromium"
+    "test": "npx playwright test",
+    "test:local:chrome": "BASE_URL=http://localhost:3000 npx playwright test --project=chromium",
+    "test:local:firefox": "BASE_URL=http://localhost:3000 npx playwright test --project=firefox",
+    "test:local:webkit": "BASE_URL=http://localhost:3000 npx playwright test --project=webkit",
+    "test:homolog:chrome": "BASE_URL=https://bikeboard-homolog.vercel.app npx playwright test --project=chromium",
+    "test:homolog:firefox": "BASE_URL=https://bikeboard-homolog.vercel.app npx playwright test --project=firefox",
+    "test:homolog:webkit": "BASE_URL=https://bikeboard-homolog.vercel.app npx playwright test --project=webkit",
+    "test:win:chrome": "set BASE_URL=http://localhost:3000 && npx playwright test --project=chromium",
+    "test:win:firefox": "set BASE_URL=http://localhost:3000 && npx playwright test --project=firefox",
+    "test:win:webkit": "set BASE_URL=http://localhost:3000 && npx playwright test --project=webkit",
+    "test:win:homolog:chrome": "set BASE_URL=https://bikeboard-homolog.vercel.app && npx playwright test --project=chromium",
+    "test:win:homolog:firefox": "set BASE_URL=https://bikeboard-homolog.vercel.app && npx playwright test --project=firefox",
+    "test:win:homolog:webkit": "set BASE_URL=https://bikeboard-homolog.vercel.app && npx playwright test --project=webkit"
   },
   "keywords": [
     "playwright",
