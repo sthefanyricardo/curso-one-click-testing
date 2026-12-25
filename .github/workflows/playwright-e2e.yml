@@ -1,6 +1,7 @@
 name: E2E Tests - Playwright
 on:
   workflow_dispatch:
+    inputs:
       browser:
         description: 'Escolha o navegador de sua preferência:'
         type: choice
@@ -36,7 +37,7 @@ jobs:
         run: npx playwright install --with-deps ${{ github.event.inputs.browser }}
 
       - name: Run E2E tests
-        run: npx playwright test
+        run: npx playwright test --project=${{ github.event.inputs.browser }}
 
       - name: Publish test results
         uses: actions/upload-artifact@v7
