@@ -72,11 +72,9 @@ Em outro terminal, execute um dos scripts do `package.json`:
 | Comando | Ambiente (`BASE_URL`) | Navegador |
 | :--- | :--- | :--- |
 | `npm test` | `BASE_URL` ou `http://localhost:3000` | Electron (padrão) |
-| `npm run test:chrome` / `test:firefox` / `test:edge` | `BASE_URL` ou `http://localhost:3000` | Chrome / Firefox / Edge |
-| `npm run test:local:chrome` | `http://localhost:3000` | Chrome |
-| `npm run test:local:firefox` | `http://localhost:3000` | Firefox |
-| `npm run test:local:edge` | `http://localhost:3000` | Edge |
-| `npm run test:local:electron` | `http://localhost:3000` | Electron |
+| `npm run test:chrome` | `BASE_URL` ou `http://localhost:3000` | Chrome |
+| `npm run test:firefox` | `BASE_URL` ou `http://localhost:3000` | Firefox |
+| `npm run test:edge` | `BASE_URL` ou `http://localhost:3000` | Edge |
 | `npm run test:homolog:chrome` | `https://bikeboard-homolog.vercel.app` | Chrome |
 | `npm run test:homolog:firefox` | `https://bikeboard-homolog.vercel.app` | Firefox |
 | `npm run test:homolog:edge` | `https://bikeboard-homolog.vercel.app` | Edge |

@@ -56,7 +56,7 @@ npm install
 npm start
 
 # Terminal 2 (Testes E2E locais ou direto contra homologação)
-npm run test:local:chrome
+npm run test:chrome
 # ou sem precisar do Terminal 1:
 npm run test:homolog:chrome
 ```
