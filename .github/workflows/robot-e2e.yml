@@ -1,0 +1,67 @@
+name: E2E Tests - Robot Framework
+on:
+  workflow_dispatch:   
+    inputs:
+      browser:
+        description: 'Escolha o navegador de sua preferência: chromium, firefox ou webkit?'
+        required: true
+        default: 'chromium'
+      base_url:
+        description: 'Escolha o ambiente de execução dos testes: local, homologação ou produção?'
+        required: true
+        default: 'http://localhost:3000'
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: bikeboard-robot
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Set up node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: 'npm'
+        cache-dependency-path: bikeboard-robot/package-lock.json
+
+    - name: Install WebApp dependencies
+      if: ${{ !startsWith(github.event.inputs.base_url, 'https://bikeboard-homolog.vercel.app') }}
+      run: npm install
+
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.13'
+
+    - name: Install test dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Init brower library
+      run: rfbrowser init --with-deps ${{ github.event.inputs.browser }}
+
+    - name: Run WebApp
+      if: ${{ !startsWith(github.event.inputs.base_url, 'https://bikeboard-homolog.vercel.app') }}
+      run: npm start &
+      env: 
+        CI: true 
+
+    - name: Wait for WebApp
+      if: ${{ !startsWith(github.event.inputs.base_url, 'https://bikeboard-homolog.vercel.app') }}
+      run: npx wait-on ${{ github.event.inputs.base_url }} --timeout=60000
+
+    - name: Run E2E tests
+      run: robot -d ./results/logs -v BROWSER:${{ github.event.inputs.browser }} -v BASE_URL:${{ github.event.inputs.base_url }}  robot/tests
+
+    - name: Publish test results
+      uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: robot-tests-results-${{ github.event.inputs.browser }}
+        path: bikeboard-robot/results/logs/

@@ -1,0 +1,29 @@
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Robot Framework & Playwright (Browser Library)
+log.html
+report.html
+output.xml
+xunit.xml
+playwright-log.txt
+browser/
+results/
+logs/
+
+# Cypress
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
