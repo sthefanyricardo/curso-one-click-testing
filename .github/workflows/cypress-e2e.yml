@@ -7,9 +7,15 @@ on:
         required: true
         default: 'http://localhost:3000'
       browser:
-        description: 'Escolha o navegador de sua preferência: chrome, firefox, edge ou electron?'
+        description: 'Escolha o navegador de sua preferência:'
+        type: choice
         required: true
         default: 'chrome'
+        options:
+          - chrome
+          - firefox
+          - edge
+          - electron
 
 jobs:
   cypress-run:
