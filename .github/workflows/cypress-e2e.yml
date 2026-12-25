@@ -30,3 +30,11 @@ jobs:
           path: bikeboard-cypress/cypress/screenshots
           if-no-files-found: ignore
 
+      - name: Upload videos
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cypress-videos-chrome
+          path: bikeboard-cypress/cypress/videos
+          if-no-files-found: ignore
+
