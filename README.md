@@ -4,6 +4,7 @@
 [![E2E Tests - Cypress](https://img.shields.io/github/actions/workflow/status/sthefanyricardo/curso-one-click-testing/cypress-e2e.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Cypress%20E2E)](https://github.com/sthefanyricardo/curso-one-click-testing/actions/workflows/cypress-e2e.yml)
 [![Robot Framework](https://img.shields.io/badge/Robot%20Framework-7.4.2-000000?style=for-the-badge&logo=robotframework&logoColor=white)](https://robotframework.org/)
 [![Cypress](https://img.shields.io/badge/Cypress-15.4.0-17202C?style=for-the-badge&logo=cypress&logoColor=69D3A7)](https://www.cypress.io/)
+[![Playwright](https://img.shields.io/badge/Playwright-1.55.1-2EAD33?style=for-the-badge)](https://playwright.dev/)
 [![Curso One Click Testing](https://img.shields.io/badge/Udemy-One%20Click%20Testing-A435F0?style=for-the-badge&logo=udemy&logoColor=white)](https://www.udemy.com/course/one-click-testing/)
 
 Repositório unificado (monorepo) com os projetos de testes automatizados E2E da aplicação **BikeBoard**, desenvolvidos durante o curso **[One Click Testing](https://www.udemy.com/course/one-click-testing/)** (Udemy), ministrado por **Fernando Papito**.
@@ -17,6 +18,7 @@ curso-one-click-testing/
 │       ├── cypress-e2e.yml      # Workflow E2E do Cypress (GitHub Actions)
 │       └── robot-e2e.yml        # Workflow E2E do Robot Framework (GitHub Actions)
 ├── bikeboard-cypress/           # Suíte de testes E2E com Cypress
+├── bikeboard-playwright/        # Suíte de testes E2E com Playwright
 ├── bikeboard-robot/             # Suíte de testes E2E com Robot Framework + Browser Library
 ├── .gitignore
 └── README.md
@@ -28,6 +30,7 @@ curso-one-click-testing/
 | :--- | :--- | :--- |
 | **BikeBoard Robot** | Robot Framework `7.4.2` + Browser Library `20.0.0` (Playwright) | [Ver README](bikeboard-robot/README.md) |
 | **BikeBoard Cypress** | Cypress `15.4.0` | [Ver README](bikeboard-cypress/README.md) |
+| **BikeBoard Playwright** | Playwright `1.55.1` (`@playwright/test`) | [Ver README](bikeboard-playwright/README.md) |
 
 ## Execução Rápida
 
@@ -59,6 +62,17 @@ npm start
 npm run test:chrome
 # ou sem precisar do Terminal 1:
 npm run test:homolog:chrome
+```
+
+### Playwright (`bikeboard-playwright/`)
+
+```bash
+cd bikeboard-playwright
+npm install
+npx playwright install
+
+# Sobe o WebApp automaticamente via webServer e executa os testes E2E
+npx playwright test
 ```
 
 ## CI/CD (GitHub Actions)
