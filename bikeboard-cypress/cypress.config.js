@@ -1,11 +1,27 @@
 const { defineConfig } = require("cypress");
+const { beforeRunHook, afterRunHook } = require("cypress-mochawesome-reporter/lib");
 const fs = require("fs");
 const path = require("path");
 
 module.exports = defineConfig({
+  reporter: "cypress-mochawesome-reporter",
+  reporterOptions: {
+    reportDir: "cypress/reports/html",
+    charts: true,
+    reportPageTitle: "BikeBoard - Cypress E2E Report",
+    embeddedScreenshots: true,
+    inlineAssets: true,
+    saveAllAttempts: false,
+  },
   e2e: {
     setupNodeEvents(on, config) {
-      on("after:run", (results) => {
+      on("before:run", async (details) => {
+        await beforeRunHook(details);
+      });
+
+      on("after:run", async (results) => {
+        await afterRunHook();
+
         if (!results || !results.runs) return;
 
         const browser = results.browserName || "browser";

@@ -1,0 +1,102 @@
+name: E2E Multi-Browser Tests - Robot Framework
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Escolha o ambiente de execução dos testes: local, homologação ou produção?'
+        required: true
+        default: 'http://localhost:3000'
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.browser }})
+    timeout-minutes: 60
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    defaults:
+      run:
+        working-directory: bikeboard-robot
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: bikeboard-robot/package-lock.json
+
+      - name: Install WebApp dependencies
+        if: ${{ startsWith(github.event.inputs.base_url, 'http://localhost') }}
+        run: npm install
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Init browser library
+        run: rfbrowser init --with-deps ${{ matrix.browser }}
+
+      - name: Run WebApp
+        if: ${{ startsWith(github.event.inputs.base_url, 'http://localhost') }}
+        run: npm start &
+        env:
+          CI: true
+
+      - name: Wait for WebApp
+        if: ${{ startsWith(github.event.inputs.base_url, 'http://localhost') }}
+        run: npx wait-on ${{ github.event.inputs.base_url }} --timeout=60000
+
+      - name: Run E2E tests
+        run: robot -d ./results/logs -v BROWSER:${{ matrix.browser }} -v BASE_URL:${{ github.event.inputs.base_url }} robot/tests
+
+      - name: Publish test results
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: robot-tests-results-${{ matrix.browser }}
+          path: bikeboard-robot/results/logs/
+
+  publish-pages:
+    name: Publish reports to GitHub Pages
+    needs: tests
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: robot-e2e-multi-browser
+      cancel-in-progress: false
+    steps:
+      - name: Download Robot reports
+        uses: actions/download-artifact@v8
+        with:
+          pattern: robot-tests-results-*
+          path: ./reports
+
+      - name: Organize report folders by browser
+        run: |
+          for b in chromium firefox webkit; do
+            if [ -d "reports/robot-tests-results-$b" ]; then
+              mv "reports/robot-tests-results-$b" "reports/$b"
+            fi
+          done
+
+      - name: Publish reports to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./reports
+          destination_dir: robot
+          enable_jekyll: false
+          commit_message: "docs(pages): update Robot Framework multi-browser reports"

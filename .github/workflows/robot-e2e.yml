@@ -16,6 +16,13 @@ on:
         required: true
         default: 'http://localhost:3000'
 
+permissions:
+  contents: write
+
+concurrency:
+  group: robot-e2e-${{ github.event.inputs.browser }}
+  cancel-in-progress: false
+
 jobs:
   test:
     timeout-minutes: 60
@@ -70,3 +77,13 @@ jobs:
       with:
         name: robot-tests-results-${{ github.event.inputs.browser }}
         path: bikeboard-robot/results/logs/
+
+    - name: Publish report to GitHub Pages
+      uses: peaceiris/actions-gh-pages@v4
+      if: ${{ !cancelled() }}
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./bikeboard-robot/results/logs
+        destination_dir: robot/${{ github.event.inputs.browser }}
+        enable_jekyll: false
+        commit_message: "docs(pages): update Robot Framework report (${{ github.event.inputs.browser }})"

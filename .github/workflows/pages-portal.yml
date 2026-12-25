@@ -1,0 +1,32 @@
+name: Deploy GitHub Pages Portal
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'pages/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-portal
+  cancel-in-progress: false
+
+jobs:
+  deploy-portal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Publish portal to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./pages
+          keep_files: true
+          enable_jekyll: false
+          commit_message: "docs(pages): update reports portal"

@@ -17,6 +17,13 @@ on:
           - edge
           - electron
 
+permissions:
+  contents: write
+
+concurrency:
+  group: cypress-e2e-${{ github.event.inputs.browser }}
+  cancel-in-progress: false
+
 jobs:
   cypress-run:
     runs-on: ubuntu-24.04
@@ -54,4 +61,22 @@ jobs:
           name: cypress-videos-${{ github.event.inputs.browser }}
           path: bikeboard-cypress/cypress/videos
           if-no-files-found: ignore
+
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cypress-report-${{ github.event.inputs.browser }}
+          path: bikeboard-cypress/cypress/reports/html
+          if-no-files-found: ignore
+
+      - name: Publish report to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        if: ${{ !cancelled() }}
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./bikeboard-cypress/cypress/reports/html
+          destination_dir: cypress/${{ github.event.inputs.browser }}
+          enable_jekyll: false
+          commit_message: "docs(pages): update Cypress report (${{ github.event.inputs.browser }})"
 

@@ -16,6 +16,13 @@ on:
           - firefox
           - webkit
 
+permissions:
+  contents: write
+
+concurrency:
+  group: playwright-e2e-${{ github.event.inputs.browser }}
+  cancel-in-progress: false
+
 jobs:
   test:
     timeout-minutes: 60
@@ -52,3 +59,13 @@ jobs:
           name: playwright-report-${{ github.event.inputs.browser }}
           path: bikeboard-playwright/playwright-report/
           retention-days: 30
+
+      - name: Publish report to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        if: ${{ !cancelled() }}
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./bikeboard-playwright/playwright-report
+          destination_dir: playwright/${{ github.event.inputs.browser }}
+          enable_jekyll: false
+          commit_message: "docs(pages): update Playwright report (${{ github.event.inputs.browser }})"

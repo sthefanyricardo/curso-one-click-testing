@@ -1,6 +1,7 @@
 # BikeBoard - Testes E2E com Playwright
 
 [![E2E Tests - Playwright](https://img.shields.io/github/actions/workflow/status/sthefanyricardo/curso-one-click-testing/playwright-e2e.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Playwright%20E2E)](https://github.com/sthefanyricardo/curso-one-click-testing/actions/workflows/playwright-e2e.yml)
+[![GitHub Pages - Relatórios](https://img.shields.io/badge/GitHub%20Pages-Relat%C3%B3rios%20E2E-222222?style=for-the-badge&logo=githubpages&logoColor=white)](https://sthefanyricardo.github.io/curso-one-click-testing/)
 [![Curso One Click Testing](https://img.shields.io/badge/Udemy-One%20Click%20Testing-A435F0?style=for-the-badge&logo=udemy&logoColor=white)](https://www.udemy.com/course/one-click-testing/)
 
 Suíte de testes automatizados ponta a ponta (E2E) para o **BikeBoard** (plataforma de classificados para compra e venda de bicicletas), utilizando **Playwright**, App Actions (`bikeActions`), massa de dados em fixtures, mocks de requisições HTTP via `page.route`, servidor local gerenciado automaticamente pelo `webServer` e execução automatizada via **GitHub Actions**.
@@ -33,10 +34,10 @@ bikeboard-playwright/
 ├── .gitignore
 ├── package-lock.json
 ├── package.json                   # Script `start` e dependências
-└── playwright.config.js           # Configuração E2E (`baseURL`, `webServer`, projetos e reporter HTML)
+└── playwright.config.js           # Configuração E2E (`BASE_URL`, `webServer` condicional, multi-browser e evidências)
 ```
 
-> O workflow de CI/CD deste projeto fica centralizado na raiz do repositório em [`../.github/workflows/playwright-e2e.yml`](../.github/workflows/playwright-e2e.yml).
+> Os workflows de CI/CD deste projeto ficam centralizados na raiz do repositório em [`../.github/workflows/playwright-e2e.yml`](../.github/workflows/playwright-e2e.yml) e [`../.github/workflows/playwright-e2e-multi-browser.yml`](../.github/workflows/playwright-e2e-multi-browser.yml).
 
 ## Pré-requisitos
 
@@ -84,10 +85,19 @@ npx playwright test
   npx playwright test --headed
   ```
 
-- **Executar em um projeto/navegador específico:**
+- **Executar em um projeto/navegador específico** (`chromium`, `firefox` ou `webkit`):
 
   ```bash
   npx playwright test --project=chromium
+  npx playwright test --project=firefox
+  npx playwright test --project=webkit
+  ```
+
+- **Alterar a URL base via `BASE_URL`** (desativa o `webServer` automaticamente fora de `localhost`):
+
+  ```bash
+  # Windows (PowerShell)
+  $env:BASE_URL="https://bikeboard-homolog.vercel.app"; npx playwright test --project=chromium
   ```
 
 - **Executar um arquivo de teste específico:**
@@ -127,14 +137,19 @@ npx playwright test
 ## Relatórios e Evidências
 
 - **Relatório HTML (`playwright-report/`):** gerado automaticamente pelo `reporter: 'html'` e visualizado com `npx playwright show-report`.
-- **Resultados e Traces (`test-results/`):** `trace: 'on-first-retry'` coleta traces em retentativas no CI (`retries: 2` quando `process.env.CI` está ativo). Ambos os diretórios são ignorados no `.gitignore`.
+- **Screenshots, Vídeos e Traces (`test-results/`):** configurados em `playwright.config.js` com `screenshot: 'only-on-failure'`, `video: 'on'` e `trace: 'on-first-retry'` (`retries: 2` no CI). Ambos os diretórios são ignorados no `.gitignore`.
+- **Online no GitHub Pages:** acesse os relatórios publicados em **[Portal de Relatórios BikeBoard E2E](https://sthefanyricardo.github.io/curso-one-click-testing/)** (`playwright/chromium/`, `playwright/firefox/` e `playwright/webkit/`).
 
 ## CI/CD (GitHub Actions)
 
-O workflow [`../.github/workflows/playwright-e2e.yml`](../.github/workflows/playwright-e2e.yml) permite execução manual via **`workflow_dispatch`** na aba **Actions** do GitHub:
+Este projeto possui dois workflows em **`workflow_dispatch`** na aba **Actions** do GitHub:
 
-1. Acesse **Actions → E2E Tests - Playwright → Run workflow**.
-2. O pipeline roda em `ubuntu-latest` (com `working-directory: bikeboard-playwright` e cache do npm via `bikeboard-playwright/package-lock.json`), instala as dependências e navegadores do Playwright com `npx playwright install --with-deps`, executa `npx playwright test` (subindo o WebApp automaticamente via `webServer`) e publica o relatório HTML como artefato (`playwright-report`, com retenção de 30 dias).
+1. **[`../.github/workflows/playwright-e2e.yml`](../.github/workflows/playwright-e2e.yml)** (*E2E Tests - Playwright*):
+   - Inputs: **`base_url`** (padrão `http://localhost:3000`) e dropdown **`browser`** (`chromium`, `firefox` ou `webkit`).
+   - Instala apenas o navegador escolhido (`npx playwright install --with-deps <browser>`), executa `--project=<browser>`, publica o artefato `playwright-report-<browser>` e atualiza `playwright/<browser>/` na branch `gh-pages`.
+2. **[`../.github/workflows/playwright-e2e-multi-browser.yml`](../.github/workflows/playwright-e2e-multi-browser.yml)** (*E2E Multi-Browser Tests - Playwright*):
+   - Input: **`base_url`** (padrão `http://localhost:3000`).
+   - Roda `chromium`, `firefox` e `webkit` em paralelo via `strategy.matrix` (`fail-fast: false`), e um job final (`publish-pages`) consolida os 3 relatórios e publica tudo em `playwright/` na branch `gh-pages`.
 
 ## Curso de Referência
 

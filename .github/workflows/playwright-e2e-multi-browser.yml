@@ -48,3 +48,37 @@ jobs:
           name: playwright-report-${{ matrix.browser }}
           path: bikeboard-playwright/playwright-report/
           retention-days: 30
+
+  publish-pages:
+    name: Publish reports to GitHub Pages
+    needs: tests
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: playwright-e2e-multi-browser
+      cancel-in-progress: false
+    steps:
+      - name: Download Playwright reports
+        uses: actions/download-artifact@v8
+        with:
+          pattern: playwright-report-*
+          path: ./reports
+
+      - name: Organize report folders by browser
+        run: |
+          for b in chromium firefox webkit; do
+            if [ -d "reports/playwright-report-$b" ]; then
+              mv "reports/playwright-report-$b" "reports/$b"
+            fi
+          done
+
+      - name: Publish reports to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./reports
+          destination_dir: playwright
+          enable_jekyll: false
+          commit_message: "docs(pages): update Playwright multi-browser reports"
