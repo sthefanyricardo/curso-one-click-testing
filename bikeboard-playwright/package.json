@@ -5,19 +5,13 @@
   "main": "index.js",
   "scripts": {
     "start": "serve -s src",
-    "test": "npx playwright test",
-    "test:local:chrome": "BASE_URL=http://localhost:3000 npx playwright test --project=chromium",
-    "test:local:firefox": "BASE_URL=http://localhost:3000 npx playwright test --project=firefox",
-    "test:local:webkit": "BASE_URL=http://localhost:3000 npx playwright test --project=webkit",
-    "test:homolog:chrome": "BASE_URL=https://bikeboard-homolog.vercel.app npx playwright test --project=chromium",
-    "test:homolog:firefox": "BASE_URL=https://bikeboard-homolog.vercel.app npx playwright test --project=firefox",
-    "test:homolog:webkit": "BASE_URL=https://bikeboard-homolog.vercel.app npx playwright test --project=webkit",
-    "test:win:chrome": "set BASE_URL=http://localhost:3000 && npx playwright test --project=chromium",
-    "test:win:firefox": "set BASE_URL=http://localhost:3000 && npx playwright test --project=firefox",
-    "test:win:webkit": "set BASE_URL=http://localhost:3000 && npx playwright test --project=webkit",
-    "test:win:homolog:chrome": "set BASE_URL=https://bikeboard-homolog.vercel.app && npx playwright test --project=chromium",
-    "test:win:homolog:firefox": "set BASE_URL=https://bikeboard-homolog.vercel.app && npx playwright test --project=firefox",
-    "test:win:homolog:webkit": "set BASE_URL=https://bikeboard-homolog.vercel.app && npx playwright test --project=webkit"
+    "test": "playwright test",
+    "test:local:chrome": "cross-env BASE_URL=http://localhost:3000 playwright test --project=chromium",
+    "test:local:firefox": "cross-env BASE_URL=http://localhost:3000 playwright test --project=firefox",
+    "test:local:webkit": "cross-env BASE_URL=http://localhost:3000 playwright test --project=webkit",
+    "test:homolog:chrome": "cross-env BASE_URL=https://bikeboard-homolog.vercel.app playwright test --project=chromium",
+    "test:homolog:firefox": "cross-env BASE_URL=https://bikeboard-homolog.vercel.app playwright test --project=firefox",
+    "test:homolog:webkit": "cross-env BASE_URL=https://bikeboard-homolog.vercel.app playwright test --project=webkit"
   },
   "keywords": [
     "playwright",
@@ -31,6 +25,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.55.1",
-    "@types/node": "^24.6.2"
+    "@types/node": "^24.6.2",
+    "cross-env": "^10.1.0"
   }
 }
