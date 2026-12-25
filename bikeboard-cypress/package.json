@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "serve -s src",
-    "test": "cypress run"
+    "test": "cross-env BASE_URL=http://localhost:3000 cypress run"
   },
   "keywords": [
     "cypress",
