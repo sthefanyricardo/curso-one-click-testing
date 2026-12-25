@@ -5,7 +5,18 @@
   "main": "index.js",
   "scripts": {
     "start": "serve -s src",
-    "test": "cross-env BASE_URL=http://localhost:3000 cypress run --browser=chrome"
+    "test": "cypress run",
+    "test:chrome": "cypress run --browser chrome",
+    "test:firefox": "cypress run --browser firefox",
+    "test:edge": "cypress run --browser edge",
+    "test:local:chrome": "cross-env BASE_URL=http://localhost:3000 cypress run --browser chrome",
+    "test:local:firefox": "cross-env BASE_URL=http://localhost:3000 cypress run --browser firefox",
+    "test:local:edge": "cross-env BASE_URL=http://localhost:3000 cypress run --browser edge",
+    "test:local:electron": "cross-env BASE_URL=http://localhost:3000 cypress run --browser electron",
+    "test:homolog:chrome": "cross-env BASE_URL=https://bikeboard-homolog.vercel.app cypress run --browser chrome",
+    "test:homolog:firefox": "cross-env BASE_URL=https://bikeboard-homolog.vercel.app cypress run --browser firefox",
+    "test:homolog:edge": "cross-env BASE_URL=https://bikeboard-homolog.vercel.app cypress run --browser edge",
+    "test:homolog:electron": "cross-env BASE_URL=https://bikeboard-homolog.vercel.app cypress run --browser electron"
   },
   "keywords": [
     "cypress",
