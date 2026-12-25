@@ -19,5 +19,5 @@ import './commands'
 import './mocks/ads.mocks'
 
 afterEach(() => {
-    cy.screenshot()
+    cy.screenshot({ capture: 'runner' })
 })
