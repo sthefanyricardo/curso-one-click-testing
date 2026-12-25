@@ -25,16 +25,16 @@ jobs:
         run: npm install
 
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps ${{ github.event.inputs.browser }}
+        run: npx playwright install --with-deps chromium
 
       - name: Run E2E tests
-        run: npx playwright test --project=${{ github.event.inputs.browser }}
+        run: npx playwright test --project=chromium
 
       - name: Publish test results
         uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report-${{ github.event.inputs.browser }}
+          name: playwright-report-chromium
           path: bikeboard-playwright/playwright-report/
           retention-days: 30
 
@@ -59,16 +59,16 @@ jobs:
         run: npm install
 
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps ${{ github.event.inputs.browser }}
+        run: npx playwright install --with-deps firefox
 
       - name: Run E2E tests
-        run: npx playwright test --project=${{ github.event.inputs.browser }}
+        run: npx playwright test --project=firefox
 
       - name: Publish test results
         uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report-${{ github.event.inputs.browser }}
+          name: playwright-report-firefox
           path: bikeboard-playwright/playwright-report/
           retention-days: 30
 
@@ -93,15 +93,15 @@ jobs:
         run: npm install
 
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps ${{ github.event.inputs.browser }}
+        run: npx playwright install --with-deps webkit
 
       - name: Run E2E tests
-        run: npx playwright test --project=${{ github.event.inputs.browser }}
+        run: npx playwright test --project=webkit
 
       - name: Publish test results
         uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report-${{ github.event.inputs.browser }}
+          name: playwright-report-webkit
           path: bikeboard-playwright/playwright-report/
           retention-days: 30
