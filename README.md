@@ -22,7 +22,7 @@ curso-one-click-testing/
 | Projeto | Stack | Documentação |
 | :--- | :--- | :--- |
 | **BikeBoard Robot** | Robot Framework `7.4.2` + Browser Library `20.0.0` (Playwright) | [`bikeboard-robot/README.md`](bikeboard-robot/README.md) |
-| **BikeBoard Cypress** | Cypress `15.4.0` | [`bikeboard-cypress/`](bikeboard-cypress/) |
+| **BikeBoard Cypress** | Cypress `15.4.0` | [`bikeboard-cypress/README.md`](bikeboard-cypress/README.md) |
 
 ## Execução Rápida
 
