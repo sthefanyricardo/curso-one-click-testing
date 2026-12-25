@@ -3,9 +3,14 @@ on:
   workflow_dispatch:   
     inputs:
       browser:
-        description: 'Escolha o navegador de sua preferência: chromium, firefox ou webkit?'
+        description: 'Escolha o navegador de sua preferência:'
+        type: choice
         required: true
         default: 'chromium'
+        options:
+          - chromium
+          - firefox
+          - webkit
       base_url:
         description: 'Escolha o ambiente de execução dos testes: local, homologação ou produção?'
         required: true
