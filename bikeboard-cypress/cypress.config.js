@@ -30,7 +30,7 @@ module.exports = defineConfig({
         }
       });
     },
-    baseUrl: process.env.BASE_URL,
+    baseUrl: process.env.BASE_URL || 'http://localhost:3000',
     viewportHeight: 1080,
     viewportWidth: 1920,
     video: true
