@@ -1,8 +1,9 @@
 # BikeBoard - Testes E2E com Cypress
 
+[![E2E Tests - Cypress](https://img.shields.io/github/actions/workflow/status/sthefanyricardo/curso-one-click-testing/cypress-e2e.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Cypress%20E2E)](https://github.com/sthefanyricardo/curso-one-click-testing/actions/workflows/cypress-e2e.yml)
 [![Curso One Click Testing](https://img.shields.io/badge/Udemy-One%20Click%20Testing-A435F0?style=for-the-badge&logo=udemy&logoColor=white)](https://www.udemy.com/course/one-click-testing/)
 
-Suíte de testes automatizados ponta a ponta (E2E) para o **BikeBoard** (plataforma de classificados para compra e venda de bicicletas), utilizando **Cypress**, comandos customizados (App Actions), massa de dados em fixtures e mock de requisições HTTP via `cy.intercept`.
+Suíte de testes automatizados ponta a ponta (E2E) para o **BikeBoard** (plataforma de classificados para compra e venda de bicicletas), utilizando **Cypress**, comandos customizados (App Actions), massa de dados em fixtures, mock de requisições HTTP via `cy.intercept`, captura padronizada de evidências (screenshots e vídeos) e execução automatizada via **GitHub Actions**.
 
 > [!NOTE]
 > Projeto desenvolvido durante o curso **[One Click Testing](https://www.udemy.com/course/one-click-testing/)** (Udemy), ministrado por **Fernando Papito**.
@@ -12,6 +13,8 @@ Suíte de testes automatizados ponta a ponta (E2E) para o **BikeBoard** (platafo
 - [Cypress](https://www.cypress.io/) `15.4.0`
 - **Node.js** `22+` e `npm`
 - **serve** `14.2.5` (para servir o build estático da aplicação web)
+- **cross-env** `^10.1.0` (variáveis de ambiente multiplataforma nos scripts npm)
+- **GitHub Actions** (CI/CD com `cypress-io/github-action@v7`)
 
 ## Estrutura do Projeto
 
@@ -28,12 +31,15 @@ bikeboard-cypress/
 │       ├── mocks/
 │       │   └── ads.mocks.js       # Mock de `POST **/anuncios` via `cy.intercept`
 │       ├── commands.js            # Import das actions e comandos auxiliares globais
-│       └── e2e.js                 # Arquivo de suporte carregado antes dos testes
+│       └── e2e.js                 # Setup de suporte + screenshot automático de cenários aprovados
 ├── src/                           # Build estático da aplicação web BikeBoard
 ├── .gitignore
-├── cypress.config.js              # Configuração E2E (`baseUrl: http://localhost:3000`)
-└── package.json                   # Scripts (`start`, `test`) e dependências
+├── cypress.config.js              # Configuração E2E (`BASE_URL`, `1920x1080`, vídeos e hook `after:run`)
+├── package-lock.json
+└── package.json                   # Scripts (`start`, `test:*` por ambiente/navegador) e dependências
 ```
+
+> O workflow de CI/CD deste projeto fica centralizado na raiz do repositório em [`../.github/workflows/cypress-e2e.yml`](../.github/workflows/cypress-e2e.yml).
 
 ## Pré-requisitos
 
@@ -47,9 +53,11 @@ Execute os comandos abaixo a partir da pasta `bikeboard-cypress/`:
 npm install
 ```
 
+> Se o npm pausar o script de `postinstall` do Cypress por política de `allow-scripts`, execute `npx cypress install` (ou `npm approve-scripts cypress`).
+
 ## Como Executar
 
-### 1. Iniciar a aplicação web
+### 1. Iniciar a aplicação web (apenas para testes locais)
 
 Em um terminal, suba o servidor local do BikeBoard (disponível em `http://localhost:3000`):
 
@@ -59,11 +67,22 @@ npm start
 
 ### 2. Rodar os testes E2E
 
-Em outro terminal, execute a suíte do Cypress em modo headless:
+Em outro terminal, execute um dos scripts do `package.json`:
 
-```bash
-npm test
-```
+| Comando | Ambiente (`BASE_URL`) | Navegador |
+| :--- | :--- | :--- |
+| `npm test` | `BASE_URL` ou `http://localhost:3000` | Electron (padrão) |
+| `npm run test:chrome` / `test:firefox` / `test:edge` | `BASE_URL` ou `http://localhost:3000` | Chrome / Firefox / Edge |
+| `npm run test:local:chrome` | `http://localhost:3000` | Chrome |
+| `npm run test:local:firefox` | `http://localhost:3000` | Firefox |
+| `npm run test:local:edge` | `http://localhost:3000` | Edge |
+| `npm run test:local:electron` | `http://localhost:3000` | Electron |
+| `npm run test:homolog:chrome` | `https://bikeboard-homolog.vercel.app` | Chrome |
+| `npm run test:homolog:firefox` | `https://bikeboard-homolog.vercel.app` | Firefox |
+| `npm run test:homolog:edge` | `https://bikeboard-homolog.vercel.app` | Edge |
+| `npm run test:homolog:electron` | `https://bikeboard-homolog.vercel.app` | Electron |
+
+*(Os scripts `test:homolog:*` não precisam do `npm start` rodando localmente.)*
 
 ### Opções úteis de execução
 
@@ -73,22 +92,16 @@ npm test
   npx cypress open
   ```
 
-- **Escolher o navegador** (ex.: `chrome`, `edge`, `firefox` ou `electron`):
-
-  ```bash
-  npx cypress run --browser chrome
-  ```
-
 - **Executar com navegador visível (`--headed`):**
 
   ```bash
-  npx cypress run --headed
+  npx cypress run --browser chrome --headed
   ```
 
-- **Alterar a URL base** (padrão definido em `cypress.config.js`: `http://localhost:3000`):
+- **Executar contra outra URL via `BASE_URL`:**
 
   ```bash
-  npx cypress run --config baseUrl=http://localhost:3000
+  npx cross-env BASE_URL=https://bikeboard-homolog.vercel.app npm run test:chrome
   ```
 
 - **Executar um arquivo de teste específico:**
@@ -116,7 +129,26 @@ npm test
 
 ## Evidências
 
-Em caso de falhas na execução via `cypress run`, as capturas de tela são salvas automaticamente em `cypress/screenshots/` (diretório ignorado no `.gitignore`, assim como `cypress/videos/` e `cypress/downloads/`).
+Durante execuções em modo headless (`cypress run`), o projeto gera evidências padronizadas (todas ignoradas no `.gitignore`):
+
+- **Screenshots (`cypress/screenshots/`):**
+  - Cenários aprovados são capturados no `afterEach` em `cypress/support/e2e.js` com `capture: 'runner'` no formato `<suíte> -- <cenário> (passed).png`.
+  - Cenários com falha são capturados automaticamente pelo Cypress (`screenshotOnRunFailure: true`) como `<suíte> -- <cenário> (failed).png`, sem duplicação.
+- **Vídeos (`cypress/videos/`):**
+  - Gravação habilitada (`video: true`, resolução `1920x1080`), com renomeação automática no hook `after:run` do `cypress.config.js` usando a data no fuso de Brasília (`America/Sao_Paulo`):
+    `ads - <browser> - <YYYY-MM-DD> (<passed|failed>).mp4`.
+
+## CI/CD (GitHub Actions)
+
+O workflow [`../.github/workflows/cypress-e2e.yml`](../.github/workflows/cypress-e2e.yml) permite execução manual via **`workflow_dispatch`** na aba **Actions** do GitHub:
+
+1. Acesse **Actions → E2E Tests - Cypress → Run workflow**.
+2. Preencha os inputs obrigatórios:
+   - **`base_url`**: URL do ambiente de execução dos testes (padrão: `http://localhost:3000`; ex.: `https://bikeboard-homolog.vercel.app`).
+   - **`browser`**: menu de seleção com `chrome` (padrão), `firefox`, `edge` ou `electron`.
+3. O pipeline roda em `ubuntu-24.04` com `cypress-io/github-action@v7` (`working-directory: bikeboard-cypress`), sobe o WebApp local (`npm start` + `wait-on`) automaticamente **apenas** quando `base_url` começa com `http://localhost`, passa `BASE_URL` ao Cypress e publica dois artefatos ao final:
+   - `cypress-screenshots-<browser>` (`bikeboard-cypress/cypress/screenshots`)
+   - `cypress-videos-<browser>` (`bikeboard-cypress/cypress/videos`)
 
 ## Curso de Referência
 
