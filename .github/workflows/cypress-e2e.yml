@@ -7,7 +7,7 @@ on:
         required: true
         default: 'http://localhost:3000'
       browser:
-        description: 'Escolha o navegador de sua preferência: chrome, firefox ou webkit?'
+        description: 'Escolha o navegador de sua preferência: chrome, firefox, edge ou electron?'
         required: true
         default: 'chrome'
 
