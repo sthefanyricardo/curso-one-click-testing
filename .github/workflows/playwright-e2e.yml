@@ -1,6 +1,15 @@
 name: E2E Tests - Playwright
 on:
   workflow_dispatch:
+      browser:
+        description: 'Escolha o navegador de sua preferência:'
+        type: choice
+        required: true
+        default: 'chromium'
+        options:
+          - chromium
+          - firefox
+          - webkit
 
 jobs:
   test:
