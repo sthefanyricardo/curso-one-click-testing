@@ -18,6 +18,8 @@ import './commands'
 
 import './mocks/ads.mocks'
 
-afterEach(() => {
-    cy.screenshot({ capture: 'runner' })
+afterEach(function () {
+    if (this.currentTest?.state === 'passed') {
+        cy.screenshot({ capture: 'runner' })
+    }
 })
