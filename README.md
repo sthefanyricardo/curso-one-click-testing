@@ -3,6 +3,7 @@
 [![E2E Tests - Robot Framework](https://img.shields.io/github/actions/workflow/status/sthefanyricardo/curso-one-click-testing/robot-e2e.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Robot%20E2E)](https://github.com/sthefanyricardo/curso-one-click-testing/actions/workflows/robot-e2e.yml)
 [![E2E Tests - Cypress](https://img.shields.io/github/actions/workflow/status/sthefanyricardo/curso-one-click-testing/cypress-e2e.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Cypress%20E2E)](https://github.com/sthefanyricardo/curso-one-click-testing/actions/workflows/cypress-e2e.yml)
 [![E2E Tests - Playwright](https://img.shields.io/github/actions/workflow/status/sthefanyricardo/curso-one-click-testing/playwright-e2e.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Playwright%20E2E)](https://github.com/sthefanyricardo/curso-one-click-testing/actions/workflows/playwright-e2e.yml)
+[![GitHub Pages - Relatórios](https://img.shields.io/badge/GitHub%20Pages-Relat%C3%B3rios%20E2E-222222?style=for-the-badge&logo=githubpages&logoColor=white)](https://sthefanyricardo.github.io/curso-one-click-testing/)
 [![Robot Framework](https://img.shields.io/badge/Robot%20Framework-7.4.2-000000?style=for-the-badge&logo=robotframework&logoColor=white)](https://robotframework.org/)
 [![Cypress](https://img.shields.io/badge/Cypress-15.4.0-17202C?style=for-the-badge&logo=cypress&logoColor=69D3A7)](https://www.cypress.io/)
 [![Playwright](https://img.shields.io/badge/Playwright-1.55.1-2EAD33?style=for-the-badge)](https://playwright.dev/)
@@ -16,12 +17,15 @@ Repositório unificado (monorepo) com os projetos de testes automatizados E2E da
 curso-one-click-testing/
 ├── .github/
 │   └── workflows/
-│       ├── cypress-e2e.yml      # Workflow E2E do Cypress (GitHub Actions)
-│       ├── playwright-e2e.yml   # Workflow E2E do Playwright (GitHub Actions)
-│       └── robot-e2e.yml        # Workflow E2E do Robot Framework (GitHub Actions)
-├── bikeboard-cypress/           # Suíte de testes E2E com Cypress
-├── bikeboard-playwright/        # Suíte de testes E2E com Playwright
-├── bikeboard-robot/             # Suíte de testes E2E com Robot Framework + Browser Library
+│       ├── cypress-e2e.yml                   # Workflow E2E do Cypress
+│       ├── pages-portal.yml                  # Deploy do portal estático no GitHub Pages
+│       ├── playwright-e2e-multi-browser.yml  # Workflow Multi-Browser (matrix) do Playwright
+│       ├── playwright-e2e.yml                # Workflow E2E do Playwright (por navegador)
+│       └── robot-e2e.yml                     # Workflow E2E do Robot Framework
+├── bikeboard-cypress/                        # Suíte de testes E2E com Cypress
+├── bikeboard-playwright/                     # Suíte de testes E2E com Playwright
+├── bikeboard-robot/                          # Suíte de testes E2E com Robot Framework + Browser Library
+├── pages/                                    # Portal unificado de relatórios (GitHub Pages)
 ├── .gitignore
 └── README.md
 ```
@@ -77,13 +81,25 @@ npx playwright install
 npx playwright test
 ```
 
+## Portal de Relatórios (GitHub Pages)
+
+Todos os relatórios HTML gerados pelas pipelines ficam publicados online na branch `gh-pages` (separados por framework e navegador, sem sobrescrever uns aos outros):
+
+👉 **[Acessar Portal de Relatórios BikeBoard E2E](https://sthefanyricardo.github.io/curso-one-click-testing/)**
+
+- **Playwright:** `/playwright/<chromium|firefox|webkit>/`
+- **Cypress (Mochawesome):** `/cypress/<chrome|firefox|edge|electron>/`
+- **Robot Framework:** `/robot/<chromium|firefox|webkit>/report.html` e `log.html`
+
 ## CI/CD (GitHub Actions)
 
 Os workflows ficam centralizados na raiz em [`.github/workflows/`](.github/workflows/):
 
-- **[`robot-e2e.yml`](.github/workflows/robot-e2e.yml)**: executa a suíte do Robot Framework (`bikeboard-robot/`) via `workflow_dispatch`, com seleção de `browser` (`chromium`, `firefox`, `webkit`) e `base_url` (pulando a subida do WebApp local em homologação) e upload de relatórios com screenshots embutidos.
-- **[`cypress-e2e.yml`](.github/workflows/cypress-e2e.yml)**: executa a suíte do Cypress (`bikeboard-cypress/`) via `workflow_dispatch` com `cypress-io/github-action@v7`, dropdown de `browser` (`chrome`, `firefox`, `edge`, `electron`), `base_url` (subindo o WebApp local apenas quando `http://localhost`) e upload de artefatos de screenshots e vídeos renomeados.
-- **[`playwright-e2e.yml`](.github/workflows/playwright-e2e.yml)**: executa a suíte do Playwright (`bikeboard-playwright/`) via `workflow_dispatch`, instala dependências e navegadores (`--with-deps`), sobe o WebApp automaticamente pelo `webServer` e publica o artefato `playwright-report` (retenção de 30 dias).
+- **[`robot-e2e.yml`](.github/workflows/robot-e2e.yml)**: executa a suíte do Robot Framework (`bikeboard-robot/`) via `workflow_dispatch`, com dropdown de `browser` (`chromium`, `firefox`, `webkit`), `base_url` (pulando o WebApp local em homologação), upload de artefatos e publicação em `gh-pages` (`robot/<browser>/`).
+- **[`cypress-e2e.yml`](.github/workflows/cypress-e2e.yml)**: executa a suíte do Cypress (`bikeboard-cypress/`) via `workflow_dispatch` com `cypress-io/github-action@v7`, dropdown de `browser` (`chrome`, `firefox`, `edge`, `electron`), `base_url` condicional, upload de screenshots/vídeos/relatório HTML (`cypress-mochawesome-reporter`) e publicação em `gh-pages` (`cypress/<browser>/`).
+- **[`playwright-e2e.yml`](.github/workflows/playwright-e2e.yml)**: executa a suíte do Playwright (`bikeboard-playwright/`) via `workflow_dispatch` com `base_url` e dropdown de `browser` (`chromium`, `firefox`, `webkit`), upload do artefato `playwright-report-<browser>` e publicação em `gh-pages` (`playwright/<browser>/`).
+- **[`playwright-e2e-multi-browser.yml`](.github/workflows/playwright-e2e-multi-browser.yml)**: executa `chromium`, `firefox` e `webkit` em paralelo via `strategy.matrix` (`fail-fast: false`), e um job final (`publish-pages`) consolida e publica os 3 relatórios juntos em `gh-pages` (`playwright/`).
+- **[`pages-portal.yml`](.github/workflows/pages-portal.yml)**: publica o portal [`pages/index.html`](pages/index.html) na raiz da branch `gh-pages` preservando as subpastas de relatórios (`keep_files: true`).
 
 ## Curso de Referência
 

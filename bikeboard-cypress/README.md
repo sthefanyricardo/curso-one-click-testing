@@ -1,6 +1,7 @@
 # BikeBoard - Testes E2E com Cypress
 
 [![E2E Tests - Cypress](https://img.shields.io/github/actions/workflow/status/sthefanyricardo/curso-one-click-testing/cypress-e2e.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Cypress%20E2E)](https://github.com/sthefanyricardo/curso-one-click-testing/actions/workflows/cypress-e2e.yml)
+[![GitHub Pages - Relatórios](https://img.shields.io/badge/GitHub%20Pages-Relat%C3%B3rios%20E2E-222222?style=for-the-badge&logo=githubpages&logoColor=white)](https://sthefanyricardo.github.io/curso-one-click-testing/)
 [![Curso One Click Testing](https://img.shields.io/badge/Udemy-One%20Click%20Testing-A435F0?style=for-the-badge&logo=udemy&logoColor=white)](https://www.udemy.com/course/one-click-testing/)
 
 Suíte de testes automatizados ponta a ponta (E2E) para o **BikeBoard** (plataforma de classificados para compra e venda de bicicletas), utilizando **Cypress**, comandos customizados (App Actions), massa de dados em fixtures, mock de requisições HTTP via `cy.intercept`, captura padronizada de evidências (screenshots e vídeos) e execução automatizada via **GitHub Actions**.
@@ -14,7 +15,8 @@ Suíte de testes automatizados ponta a ponta (E2E) para o **BikeBoard** (platafo
 - **Node.js** `22+` e `npm`
 - **serve** `14.2.5` (para servir o build estático da aplicação web)
 - **cross-env** `^10.1.0` (variáveis de ambiente multiplataforma nos scripts npm)
-- **GitHub Actions** (CI/CD com `cypress-io/github-action@v7`)
+- **cypress-mochawesome-reporter** (relatório HTML autocontido com gráficos, screenshots e vídeo)
+- **GitHub Actions** (CI/CD com `cypress-io/github-action@v7` + GitHub Pages)
 
 ## Estrutura do Projeto
 
@@ -132,9 +134,12 @@ Durante execuções em modo headless (`cypress run`), o projeto gera evidências
 - **Screenshots (`cypress/screenshots/`):**
   - Cenários aprovados são capturados no `afterEach` em `cypress/support/e2e.js` com `capture: 'runner'` no formato `<suíte> -- <cenário> (passed).png`.
   - Cenários com falha são capturados automaticamente pelo Cypress (`screenshotOnRunFailure: true`) como `<suíte> -- <cenário> (failed).png`, sem duplicação.
+- **Relatório HTML (`cypress/reports/html/index.html`):**
+  - Gerado automaticamente via `cypress-mochawesome-reporter` (integrado aos hooks `before:run` e `after:run` no `cypress.config.js`) com gráficos, screenshots embutidos e vídeo.
+  - Publicado online no **[Portal de Relatórios BikeBoard E2E](https://sthefanyricardo.github.io/curso-one-click-testing/)** em `cypress/<browser>/`.
 - **Vídeos (`cypress/videos/`):**
   - Gravação habilitada (`video: true`, resolução `1920x1080`), com renomeação automática no hook `after:run` do `cypress.config.js` usando a data no fuso de Brasília (`America/Sao_Paulo`):
-    `ads - <browser> - <YYYY-MM-DD> (<passed|failed>).mp4`.
+    `ads - <browser> - <YYYY-MM-DD> (<passed|failed>).mp4` (arquivos `.mp4` vazios de `0 bytes` são removidos automaticamente).
 
 ## CI/CD (GitHub Actions)
 
@@ -144,9 +149,7 @@ O workflow [`../.github/workflows/cypress-e2e.yml`](../.github/workflows/cypress
 2. Preencha os inputs obrigatórios:
    - **`base_url`**: URL do ambiente de execução dos testes (padrão: `http://localhost:3000`; ex.: `https://bikeboard-homolog.vercel.app`).
    - **`browser`**: menu de seleção com `chrome` (padrão), `firefox`, `edge` ou `electron`.
-3. O pipeline roda em `ubuntu-24.04` com `cypress-io/github-action@v7` (`working-directory: bikeboard-cypress`), sobe o WebApp local (`npm start` + `wait-on`) automaticamente **apenas** quando `base_url` começa com `http://localhost`, passa `BASE_URL` ao Cypress e publica dois artefatos ao final:
-   - `cypress-screenshots-<browser>` (`bikeboard-cypress/cypress/screenshots`)
-   - `cypress-videos-<browser>` (`bikeboard-cypress/cypress/videos`)
+3. O pipeline roda em `ubuntu-24.04` com `cypress-io/github-action@v7` (`working-directory: bikeboard-cypress`), sobe o WebApp local (`npm start` + `wait-on`) automaticamente **apenas** quando `base_url` começa com `http://localhost`, passa `BASE_URL` ao Cypress, publica os artefatos (`cypress-screenshots-<browser>`, `cypress-videos-<browser>` e `cypress-report-<browser>`) e envia o relatório HTML para `cypress/<browser>/` na branch `gh-pages`.
 
 ## Curso de Referência
 

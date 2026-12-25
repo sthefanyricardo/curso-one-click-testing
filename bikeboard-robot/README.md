@@ -1,5 +1,7 @@
 # BikeBoard - Testes E2E com Robot Framework
 
+[![E2E Tests - Robot Framework](https://img.shields.io/github/actions/workflow/status/sthefanyricardo/curso-one-click-testing/robot-e2e.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Robot%20E2E)](https://github.com/sthefanyricardo/curso-one-click-testing/actions/workflows/robot-e2e.yml)
+[![GitHub Pages - Relatórios](https://img.shields.io/badge/GitHub%20Pages-Relat%C3%B3rios%20E2E-222222?style=for-the-badge&logo=githubpages&logoColor=white)](https://sthefanyricardo.github.io/curso-one-click-testing/)
 [![Curso One Click Testing](https://img.shields.io/badge/Udemy-One%20Click%20Testing-A435F0?style=for-the-badge&logo=udemy&logoColor=white)](https://www.udemy.com/course/one-click-testing/)
 
 Suíte de testes automatizados ponta a ponta (E2E) para o **BikeBoard** (plataforma de classificados para compra e venda de bicicletas), utilizando **Robot Framework** e **Browser Library (Playwright)**, com suporte a mock de requisições via `jsextension` e execução automatizada via **GitHub Actions**.
@@ -141,6 +143,7 @@ Após a execução, os relatórios são gerados na pasta `results/`:
 - `results/report.html` — resumo geral da execução
 - `results/log.html` — log detalhado passo a passo com screenshots embutidos em Base64 (`EMBED`) no teardown e em caso de falha
 - `results/output.xml` — saída estruturada em XML
+- **Online no GitHub Pages:** acesse os relatórios publicados em **[Portal de Relatórios BikeBoard E2E](https://sthefanyricardo.github.io/curso-one-click-testing/)** (`robot/<browser>/report.html` e `log.html`).
 
 ## CI/CD (GitHub Actions)
 
@@ -148,9 +151,9 @@ O workflow [`../.github/workflows/robot-e2e.yml`](../.github/workflows/robot-e2e
 
 1. Acesse **Actions → E2E Tests - Robot Framework → Run workflow**.
 2. Preencha os inputs obrigatórios:
-   - **`browser`**: navegador desejado (`chromium`, `firefox` ou `webkit` — padrão: `chromium`).
+   - **`browser`**: menu de seleção com `chromium` (padrão), `firefox` ou `webkit`.
    - **`base_url`**: URL do ambiente de execução dos testes (local, homologação ou produção — padrão: `http://localhost:3000`).
-3. O pipeline instala as dependências em `ubuntu-24.04` (com `working-directory: bikeboard-robot`), inicializa o navegador escolhido com `rfbrowser init --with-deps`, sobe o BikeBoard localmente (etapa ignorada automaticamente quando `base_url` aponta para homologação em `https://bikeboard-homolog.vercel.app`), executa os testes passando `-v BROWSER` e `-v BASE_URL` salvando a saída em `results/logs/` e publica os relatórios como artefato (`robot-tests-results-<browser>`).
+3. O pipeline instala as dependências em `ubuntu-24.04` (com `working-directory: bikeboard-robot`), inicializa o navegador escolhido com `rfbrowser init --with-deps`, sobe o BikeBoard localmente (etapa ignorada automaticamente quando `base_url` aponta para homologação em `https://bikeboard-homolog.vercel.app`), executa os testes passando `-v BROWSER` e `-v BASE_URL` salvando a saída em `results/logs/`, publica os relatórios como artefato (`robot-tests-results-<browser>`) e atualiza `robot/<browser>/` na branch `gh-pages`.
 
 ## Curso de Referência
 
