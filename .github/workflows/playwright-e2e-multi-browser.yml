@@ -1,19 +1,78 @@
 name: E2E Multi-Browser Tests - Playwright
 on:
   workflow_dispatch:
-    inputs:
-      browser:
-        description: 'Escolha o navegador de sua preferência:'
-        type: choice
-        required: true
-        default: 'chromium'
-        options:
-          - chromium
-          - firefox
-          - webkit
+
 
 jobs:
   tests-chromium:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bikeboard-playwright
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Node setup
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: 'npm'
+          cache-dependency-path: bikeboard-playwright/package-lock.json
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps ${{ github.event.inputs.browser }}
+
+      - name: Run E2E tests
+        run: npx playwright test --project=${{ github.event.inputs.browser }}
+
+      - name: Publish test results
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ github.event.inputs.browser }}
+          path: bikeboard-playwright/playwright-report/
+          retention-days: 30
+
+  tests-firefox:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bikeboard-playwright
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Node setup
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: 'npm'
+          cache-dependency-path: bikeboard-playwright/package-lock.json
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps ${{ github.event.inputs.browser }}
+
+      - name: Run E2E tests
+        run: npx playwright test --project=${{ github.event.inputs.browser }}
+
+      - name: Publish test results
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ github.event.inputs.browser }}
+          path: bikeboard-playwright/playwright-report/
+          retention-days: 30
+
+  tests-webkit:
     timeout-minutes: 60
     runs-on: ubuntu-latest
     defaults:
