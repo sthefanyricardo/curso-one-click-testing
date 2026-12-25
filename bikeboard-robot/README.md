@@ -19,9 +19,6 @@ Suíte de testes automatizados ponta a ponta (E2E) para o **BikeBoard** (platafo
 
 ```text
 bikeboard-robot/
-├── .github/
-│   └── workflows/
-│       └── e2e-tests.yml          # Workflow de execução E2E no GitHub Actions
 ├── robot/
 │   ├── resources/
 │   │   ├── actions/
@@ -33,9 +30,12 @@ bikeboard-robot/
 │   └── tests/
 │       └── ads.robot              # Suíte de testes de cadastro e validação de anúncios
 ├── src/                           # Build estático da aplicação web BikeBoard
+├── .gitignore
 ├── package.json                   # Script para iniciar a aplicação web (`serve -s src`)
 └── requirements.txt               # Dependências Python dos testes
 ```
+
+> O workflow de CI/CD deste projeto fica centralizado na raiz do repositório em [`../.github/workflows/robot-e2e.yml`](../.github/workflows/robot-e2e.yml).
 
 ## Pré-requisitos
 
@@ -43,6 +43,8 @@ bikeboard-robot/
 - **Node.js 22+** e `npm`
 
 ## Instalação
+
+Execute os comandos abaixo a partir da pasta `bikeboard-robot/`:
 
 1. **Instale as dependências da aplicação web:**
 
@@ -148,8 +150,8 @@ O workflow [`../.github/workflows/robot-e2e.yml`](../.github/workflows/robot-e2e
 2. Preencha os inputs obrigatórios:
    - **`browser`**: navegador desejado (`chromium`, `firefox` ou `webkit` — padrão: `chromium`).
    - **`base_url`**: URL do ambiente de execução dos testes (local, homologação ou produção — padrão: `http://localhost:3000`).
-3. O pipeline instala as dependências em `ubuntu-24.04`, inicializa o navegador escolhido com `rfbrowser init --with-deps`, sobe o BikeBoard localmente (etapa ignorada automaticamente quando `base_url` aponta para homologação em `https://bikeboard-homolog.vercel.app`), executa os testes passando `-v BROWSER` e `-v BASE_URL` e publica os relatórios como artefato (`robot-tests-results-<browser>`).
+3. O pipeline instala as dependências em `ubuntu-24.04` (com `working-directory: bikeboard-robot`), inicializa o navegador escolhido com `rfbrowser init --with-deps`, sobe o BikeBoard localmente (etapa ignorada automaticamente quando `base_url` aponta para homologação em `https://bikeboard-homolog.vercel.app`), executa os testes passando `-v BROWSER` e `-v BASE_URL` salvando a saída em `results/logs/` e publica os relatórios como artefato (`robot-tests-results-<browser>`).
 
 ## Curso de Referência
 
-Este repositório foi construído com base nos conteúdos e práticas do curso **[One Click Testing na Udemy](https://www.udemy.com/course/one-click-testing/)**, focado em automação de testes contínuos e execução em nuvem com GitHub Actions.
+Este projeto foi construído com base nos conteúdos e práticas do curso **[One Click Testing na Udemy](https://www.udemy.com/course/one-click-testing/)**, focado em automação de testes contínuos e execução em nuvem com GitHub Actions.
