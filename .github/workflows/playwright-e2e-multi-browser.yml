@@ -57,7 +57,7 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: gh-pages
+      group: playwright-e2e-multi-browser
       cancel-in-progress: false
     steps:
       - name: Download Playwright reports

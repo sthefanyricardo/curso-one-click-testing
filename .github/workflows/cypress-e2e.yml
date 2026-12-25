@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: gh-pages
+  group: cypress-e2e-${{ github.event.inputs.browser }}
   cancel-in-progress: false
 
 jobs:
