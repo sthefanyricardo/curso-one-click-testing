@@ -37,7 +37,7 @@ bikeboard-robot/
 └── requirements.txt               # Dependências Python dos testes
 ```
 
-> O workflow de CI/CD deste projeto fica centralizado na raiz do repositório em [`../.github/workflows/robot-e2e.yml`](../.github/workflows/robot-e2e.yml).
+> Os workflows de CI/CD deste projeto ficam centralizados na raiz do repositório em [`../.github/workflows/robot-e2e.yml`](../.github/workflows/robot-e2e.yml) e [`../.github/workflows/robot-e2e-multi-browser.yml`](../.github/workflows/robot-e2e-multi-browser.yml).
 
 ## Pré-requisitos
 
@@ -147,13 +147,14 @@ Após a execução, os relatórios são gerados na pasta `results/`:
 
 ## CI/CD (GitHub Actions)
 
-O workflow [`../.github/workflows/robot-e2e.yml`](../.github/workflows/robot-e2e.yml) permite execução manual via **`workflow_dispatch`** na aba **Actions** do GitHub:
+Este projeto possui dois workflows em **`workflow_dispatch`** na aba **Actions** do GitHub:
 
-1. Acesse **Actions → E2E Tests - Robot Framework → Run workflow**.
-2. Preencha os inputs obrigatórios:
-   - **`browser`**: menu de seleção com `chromium` (padrão), `firefox` ou `webkit`.
-   - **`base_url`**: URL do ambiente de execução dos testes (local, homologação ou produção — padrão: `http://localhost:3000`).
-3. O pipeline instala as dependências em `ubuntu-24.04` (com `working-directory: bikeboard-robot`), inicializa o navegador escolhido com `rfbrowser init --with-deps`, sobe o BikeBoard localmente (etapa ignorada automaticamente quando `base_url` aponta para homologação em `https://bikeboard-homolog.vercel.app`), executa os testes passando `-v BROWSER` e `-v BASE_URL` salvando a saída em `results/logs/`, publica os relatórios como artefato (`robot-tests-results-<browser>`) e atualiza `robot/<browser>/` na branch `gh-pages`.
+1. **[`../.github/workflows/robot-e2e.yml`](../.github/workflows/robot-e2e.yml)** (*E2E Tests - Robot Framework*):
+   - Inputs: dropdown **`browser`** (`chromium`, `firefox` ou `webkit`) e **`base_url`** (padrão `http://localhost:3000`).
+   - Instala as dependências em `ubuntu-24.04` (`working-directory: bikeboard-robot`), inicializa o navegador escolhido com `rfbrowser init --with-deps`, sobe o BikeBoard localmente (etapa ignorada quando `base_url` aponta para homologação), executa os testes salvando a saída em `results/logs/`, publica o artefato `robot-tests-results-<browser>` e atualiza `robot/<browser>/` na branch `gh-pages`.
+2. **[`../.github/workflows/robot-e2e-multi-browser.yml`](../.github/workflows/robot-e2e-multi-browser.yml)** (*E2E Multi-Browser Tests - Robot Framework*):
+   - Input: **`base_url`** (padrão `http://localhost:3000`, subindo o WebApp local apenas quando `http://localhost`).
+   - Roda `chromium`, `firefox` e `webkit` em paralelo via `strategy.matrix` (`fail-fast: false`), e um job final (`publish-pages`) consolida e publica os 3 relatórios juntos em `robot/` na branch `gh-pages`.
 
 ## Curso de Referência
 

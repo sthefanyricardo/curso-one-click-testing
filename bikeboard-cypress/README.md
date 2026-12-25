@@ -41,7 +41,7 @@ bikeboard-cypress/
 └── package.json                   # Scripts (`start`, `test:*` por ambiente/navegador) e dependências
 ```
 
-> O workflow de CI/CD deste projeto fica centralizado na raiz do repositório em [`../.github/workflows/cypress-e2e.yml`](../.github/workflows/cypress-e2e.yml).
+> Os workflows de CI/CD deste projeto ficam centralizados na raiz do repositório em [`../.github/workflows/cypress-e2e.yml`](../.github/workflows/cypress-e2e.yml) e [`../.github/workflows/cypress-e2e-multi-browser.yml`](../.github/workflows/cypress-e2e-multi-browser.yml).
 
 ## Pré-requisitos
 
@@ -143,13 +143,14 @@ Durante execuções em modo headless (`cypress run`), o projeto gera evidências
 
 ## CI/CD (GitHub Actions)
 
-O workflow [`../.github/workflows/cypress-e2e.yml`](../.github/workflows/cypress-e2e.yml) permite execução manual via **`workflow_dispatch`** na aba **Actions** do GitHub:
+Este projeto possui dois workflows em **`workflow_dispatch`** na aba **Actions** do GitHub:
 
-1. Acesse **Actions → E2E Tests - Cypress → Run workflow**.
-2. Preencha os inputs obrigatórios:
-   - **`base_url`**: URL do ambiente de execução dos testes (padrão: `http://localhost:3000`; ex.: `https://bikeboard-homolog.vercel.app`).
-   - **`browser`**: menu de seleção com `chrome` (padrão), `firefox`, `edge` ou `electron`.
-3. O pipeline roda em `ubuntu-24.04` com `cypress-io/github-action@v7` (`working-directory: bikeboard-cypress`), sobe o WebApp local (`npm start` + `wait-on`) automaticamente **apenas** quando `base_url` começa com `http://localhost`, passa `BASE_URL` ao Cypress, publica os artefatos (`cypress-screenshots-<browser>`, `cypress-videos-<browser>` e `cypress-report-<browser>`) e envia o relatório HTML para `cypress/<browser>/` na branch `gh-pages`.
+1. **[`../.github/workflows/cypress-e2e.yml`](../.github/workflows/cypress-e2e.yml)** (*E2E Tests - Cypress*):
+   - Inputs: **`base_url`** (padrão `http://localhost:3000`; ex.: `https://bikeboard-homolog.vercel.app`) e dropdown **`browser`** (`chrome`, `firefox`, `edge` ou `electron`).
+   - Roda em `ubuntu-24.04` com `cypress-io/github-action@v7` (`working-directory: bikeboard-cypress`), sobe o WebApp local (`npm start` + `wait-on`) apenas quando `base_url` começa com `http://localhost`, publica os artefatos (`cypress-screenshots-<browser>`, `cypress-videos-<browser>` e `cypress-report-<browser>`) e atualiza `cypress/<browser>/` na branch `gh-pages`.
+2. **[`../.github/workflows/cypress-e2e-multi-browser.yml`](../.github/workflows/cypress-e2e-multi-browser.yml)** (*E2E Multi-Browser Tests - Cypress*):
+   - Input: **`base_url`** (padrão `http://localhost:3000`).
+   - Roda `chrome`, `firefox`, `edge` e `electron` em paralelo via `strategy.matrix` (`fail-fast: false`), e um job final (`publish-pages`) consolida os 4 relatórios HTML (`cypress-report-*`) e publica tudo em `cypress/` na branch `gh-pages`.
 
 ## Curso de Referência
 

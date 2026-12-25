@@ -17,11 +17,13 @@ Repositório unificado (monorepo) com os projetos de testes automatizados E2E da
 curso-one-click-testing/
 ├── .github/
 │   └── workflows/
-│       ├── cypress-e2e.yml                   # Workflow E2E do Cypress
+│       ├── cypress-e2e-multi-browser.yml     # Workflow Multi-Browser (matrix) do Cypress
+│       ├── cypress-e2e.yml                   # Workflow E2E do Cypress (por navegador)
 │       ├── pages-portal.yml                  # Deploy do portal estático no GitHub Pages
 │       ├── playwright-e2e-multi-browser.yml  # Workflow Multi-Browser (matrix) do Playwright
 │       ├── playwright-e2e.yml                # Workflow E2E do Playwright (por navegador)
-│       └── robot-e2e.yml                     # Workflow E2E do Robot Framework
+│       ├── robot-e2e-multi-browser.yml       # Workflow Multi-Browser (matrix) do Robot Framework
+│       └── robot-e2e.yml                     # Workflow E2E do Robot Framework (por navegador)
 ├── bikeboard-cypress/                        # Suíte de testes E2E com Cypress
 ├── bikeboard-playwright/                     # Suíte de testes E2E com Playwright
 ├── bikeboard-robot/                          # Suíte de testes E2E com Robot Framework + Browser Library
@@ -96,9 +98,11 @@ Todos os relatórios HTML gerados pelas pipelines ficam publicados online na bra
 Os workflows ficam centralizados na raiz em [`.github/workflows/`](.github/workflows/):
 
 - **[`robot-e2e.yml`](.github/workflows/robot-e2e.yml)**: executa a suíte do Robot Framework (`bikeboard-robot/`) via `workflow_dispatch`, com dropdown de `browser` (`chromium`, `firefox`, `webkit`), `base_url` (pulando o WebApp local em homologação), upload de artefatos e publicação em `gh-pages` (`robot/<browser>/`).
+- **[`robot-e2e-multi-browser.yml`](.github/workflows/robot-e2e-multi-browser.yml)**: executa o Robot Framework em `chromium`, `firefox` e `webkit` em paralelo via `strategy.matrix` (`fail-fast: false`), e um job final (`publish-pages`) consolida e publica os 3 relatórios em `gh-pages` (`robot/`).
 - **[`cypress-e2e.yml`](.github/workflows/cypress-e2e.yml)**: executa a suíte do Cypress (`bikeboard-cypress/`) via `workflow_dispatch` com `cypress-io/github-action@v7`, dropdown de `browser` (`chrome`, `firefox`, `edge`, `electron`), `base_url` condicional, upload de screenshots/vídeos/relatório HTML (`cypress-mochawesome-reporter`) e publicação em `gh-pages` (`cypress/<browser>/`).
+- **[`cypress-e2e-multi-browser.yml`](.github/workflows/cypress-e2e-multi-browser.yml)**: executa o Cypress em `chrome`, `firefox`, `edge` e `electron` em paralelo via `strategy.matrix` (`fail-fast: false`), e um job final (`publish-pages`) consolida e publica os 4 relatórios em `gh-pages` (`cypress/`).
 - **[`playwright-e2e.yml`](.github/workflows/playwright-e2e.yml)**: executa a suíte do Playwright (`bikeboard-playwright/`) via `workflow_dispatch` com `base_url` e dropdown de `browser` (`chromium`, `firefox`, `webkit`), upload do artefato `playwright-report-<browser>` e publicação em `gh-pages` (`playwright/<browser>/`).
-- **[`playwright-e2e-multi-browser.yml`](.github/workflows/playwright-e2e-multi-browser.yml)**: executa `chromium`, `firefox` e `webkit` em paralelo via `strategy.matrix` (`fail-fast: false`), e um job final (`publish-pages`) consolida e publica os 3 relatórios juntos em `gh-pages` (`playwright/`).
+- **[`playwright-e2e-multi-browser.yml`](.github/workflows/playwright-e2e-multi-browser.yml)**: executa o Playwright em `chromium`, `firefox` e `webkit` em paralelo via `strategy.matrix` (`fail-fast: false`), e um job final (`publish-pages`) consolida e publica os 3 relatórios juntos em `gh-pages` (`playwright/`).
 - **[`pages-portal.yml`](.github/workflows/pages-portal.yml)**: publica o portal [`pages/index.html`](pages/index.html) na raiz da branch `gh-pages` preservando as subpastas de relatórios (`keep_files: true`).
 
 ## Curso de Referência
