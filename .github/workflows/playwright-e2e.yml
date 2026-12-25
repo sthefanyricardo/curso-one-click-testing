@@ -33,7 +33,7 @@ jobs:
         run: npm install
 
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
+        run: npx playwright install --with-deps ${{ github.event.inputs.browser }}
 
       - name: Run E2E tests
         run: npx playwright test
@@ -42,6 +42,6 @@ jobs:
         uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report
+          name: playwright-report-${{ github.event.inputs.browser }}
           path: bikeboard-playwright/playwright-report/
           retention-days: 30
