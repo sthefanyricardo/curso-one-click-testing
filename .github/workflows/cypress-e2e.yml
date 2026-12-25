@@ -1,6 +1,11 @@
 name: E2E Tests - Cypress
 on: 
   workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Escolha o ambiente de execução dos testes: local, homologação ou produção?'
+        required: true
+        default: 'http://localhost:3000'
 
 jobs:
   cypress-run:
@@ -15,11 +20,13 @@ jobs:
       # Install npm dependencies, cache them correctly
       # and run all Cypress tests
       - name: Cypress run
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url }}
         uses: cypress-io/github-action@v7
         with:
           working-directory: bikeboard-cypress
           start: npm start
-          wait-on: 'http://localhost:3000'
+          wait-on: ${{ github.event.inputs.base_url }}
           browser: chrome
 
       - name: Upload screenshots
